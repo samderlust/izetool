@@ -4,7 +4,9 @@ import (
 	"github.com/samderlust/izetool/ize/command/flutter"
 	"github.com/samderlust/izetool/ize/command/goencap"
 	"github.com/samderlust/izetool/ize/command/inits"
+	"github.com/samderlust/izetool/ize/command/list"
 	"github.com/samderlust/izetool/ize/command/make"
+	"github.com/samderlust/izetool/ize/command/newcmd"
 	"github.com/samderlust/izetool/ize/command/strinjson"
 	"github.com/spf13/cobra"
 )
@@ -13,15 +15,18 @@ import (
 func RootCommand(version string) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:          "ize",
-		Short:        "Tools to help you push up progress",
+		Short:        "Generate projects and code from templates",
+		Long:         "ize generates projects, features and files from folder templates, for any language.",
 		Version:      version,
 		SilenceUsage: true,
 	}
 
 	cmd.SetVersionTemplate("ize CLI {{.Version}}\n")
+	cmd.AddCommand(newcmd.New())
+	cmd.AddCommand(list.List())
 	cmd.AddCommand(inits.InitIzeTool())
-	cmd.AddCommand(flutter.FlutterCmd())
 	cmd.AddCommand(make.Make())
+	cmd.AddCommand(flutter.FlutterCmd())
 	cmd.AddCommand(goencap.Encap())
 	cmd.AddCommand(strinjson.StrinJson())
 

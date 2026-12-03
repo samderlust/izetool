@@ -8,19 +8,22 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/samderlust/izetool/ize/scaffold"
 	"github.com/samderlust/izetool/ize/utils"
 	"github.com/spf13/cobra"
+	"golang.org/x/term"
 )
 
 const templateFlag = "template"
 
-// FlutterCreate runs `flutter create` and then applies a folder template.
+// FlutterCreate runs `flutter create` and then applies a template.
 func FlutterCreate() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create <name>",
 		Short: "create a new Flutter project",
-		Long:  "create a new Flutter project, then create the folders and files of a template inside it",
-		Args:  cobra.ExactArgs(1),
+		Long: `Create a new Flutter project, then apply a template inside it. Files
+from the template replace the ones flutter create generated.`,
+		Args: cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
 			template, _ := cmd.Flags().GetString(templateFlag)
@@ -30,9 +33,8 @@ func FlutterCreate() *cobra.Command {
 				return fmt.Errorf("get working directory: %w", err)
 			}
 
-			// Load the template first so a typo fails before anything is created.
-			data, err := utils.LoadTemplate(template)
-			if err != nil {
+			// Look the template up first so a typo fails before anything is created.
+			if _, err := scaffold.Find(template, cwd); err != nil {
 				return err
 			}
 
@@ -52,13 +54,20 @@ func FlutterCreate() *cobra.Command {
 				return err
 			}
 
-			return utils.TaskWrapper(
-				fmt.Sprintf("Create template: %s", template),
-				func() error { return utils.CreateFromTemplate(data, nil, filepath.Join(cwd, name)) },
-			)
+			opts := scaffold.Options{
+				Template: template,
+				Dest:     filepath.Join(cwd, name),
+				Policy:   scaffold.PolicyOverwrite,
+				Cwd:      cwd,
+				Out:      cmd.OutOrStdout(),
+			}
+			if term.IsTerminal(int(os.Stdin.Fd())) {
+				opts.Prompter = scaffold.NewLinePrompter(cmd.InOrStdin(), cmd.OutOrStdout())
+			}
+			return scaffold.Run(opts)
 		},
 	}
 
-	cmd.Flags().StringP(templateFlag, "t", "example", "template from ~/"+utils.TemplateDirName+" to apply")
+	cmd.Flags().StringP(templateFlag, "t", "example", "template to apply (see `ize list`)")
 	return cmd
 }

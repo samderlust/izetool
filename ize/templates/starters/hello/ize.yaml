@@ -1,0 +1,22 @@
+name: hello
+description: Example project showing variables, conditional files and rendered content
+variables:
+  - name: name
+    prompt: Project name
+    required: true
+    pattern: ^[a-z][a-z0-9_-]*$
+  - name: title
+    prompt: Display title
+    default: "{{ .name | pascal }}"
+  - name: author
+    prompt: Author
+  - name: license
+    prompt: License
+    type: choice
+    choices: [MIT, Apache-2.0]
+  - name: with_tests
+    prompt: Add a tests folder?
+    type: bool
+    default: false
+exclude:
+  - README.md

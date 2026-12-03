@@ -1,0 +1,32 @@
+package scaffold
+
+import (
+	"fmt"
+	"strings"
+	"text/template"
+
+	"github.com/iancoleman/strcase"
+)
+
+// Funcs are the helpers available in templates.
+var Funcs = template.FuncMap{
+	"snake":    strcase.ToSnake,
+	"camel":    strcase.ToLowerCamel,
+	"pascal":   strcase.ToCamel,
+	"kebab":    strcase.ToKebab,
+	"constant": strcase.ToScreamingSnake,
+	"upper":    strings.ToUpper,
+	"lower":    strings.ToLower,
+}
+
+func renderString(name, text string, data map[string]any) (string, error) {
+	t, err := template.New(name).Funcs(Funcs).Option("missingkey=error").Parse(text)
+	if err != nil {
+		return "", fmt.Errorf("parse %s: %w", name, err)
+	}
+	var b strings.Builder
+	if err := t.Execute(&b, data); err != nil {
+		return "", fmt.Errorf("render %s: %w", name, err)
+	}
+	return b.String(), nil
+}
