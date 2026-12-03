@@ -1,0 +1,13 @@
+.PHONY: build test lint run
+
+build:
+	go build -o bin/{{ .name }} ./cmd/{{ .name }}
+
+test:
+	go test -race ./...
+
+lint:
+	go vet ./...
+
+run:
+	go run ./cmd/{{ .name }}

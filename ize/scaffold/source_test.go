@@ -2,6 +2,7 @@ package scaffold
 
 import (
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -67,6 +68,9 @@ func TestUserTemplateDir(t *testing.T) {
 	t.Setenv("XDG_CONFIG_HOME", "/x")
 	if d, _ := UserTemplateDir(); d != filepath.Join("/x", "ize", "templates") {
 		t.Fatalf("got %s", d)
+	}
+	if runtime.GOOS == "windows" {
+		return // uses %AppData%, not ~/.config
 	}
 	t.Setenv("XDG_CONFIG_HOME", "")
 	home := t.TempDir()

@@ -2,6 +2,7 @@ package scaffold
 
 import (
 	"fmt"
+	"path"
 	"strings"
 	"text/template"
 
@@ -18,6 +19,11 @@ var Funcs = template.FuncMap{
 	"upper":    strings.ToUpper,
 	"lower":    strings.ToLower,
 	"quote":    shellQuote,
+	"base":     path.Base,
+	// Pipeline-friendly argument order: {{ .dir | trimPrefix "lib/" }}.
+	"trimPrefix": func(prefix, s string) string { return strings.TrimPrefix(s, prefix) },
+	"trimSuffix": func(suffix, s string) string { return strings.TrimSuffix(s, suffix) },
+	"replace":    func(old, repl, s string) string { return strings.ReplaceAll(s, old, repl) },
 }
 
 // shellQuote quotes s for a POSIX shell, for use in hooks.

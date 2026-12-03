@@ -1,0 +1,31 @@
+name: react-component
+description: React + TypeScript component with optional CSS module, test and barrel export
+variables:
+  - name: name
+    prompt: Component name (PascalCase)
+    required: true
+    pattern: ^[A-Z][A-Za-z0-9]*$
+  - name: dir
+    prompt: Components folder
+    default: src/components
+  - name: with_css
+    prompt: Add a CSS module?
+    type: bool
+    default: true
+  - name: with_test
+    prompt: Add a test?
+    type: bool
+    default: true
+  - name: test_runner
+    prompt: Test runner
+    type: choice
+    choices: [vitest, jest]
+  - name: export
+    prompt: Export from the folder's index.ts?
+    type: bool
+    default: true
+inject:
+  - path: "{{ .dir }}/index.ts"
+    when: "{{ .export }}"
+    at: end
+    content: "export { {{ .name }} } from './{{ .name }}';"

@@ -1,0 +1,20 @@
+name: node-api
+description: Node.js HTTP API with Express and TypeScript
+variables:
+  - name: name
+    prompt: Project name
+    required: true
+    pattern: ^[a-z][a-z0-9-]*$
+  - name: port
+    prompt: Port
+    default: "3000"
+    pattern: ^[0-9]+$
+  - name: install
+    prompt: Run npm install?
+    type: bool
+    default: false
+hooks:
+  post:
+    - run: npm install
+      dir: "{{ .name }}"
+      when: "{{ .install }}"

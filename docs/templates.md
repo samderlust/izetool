@@ -30,6 +30,15 @@ actions: `{{.name}}`, `{{.name | pascal}}`.
 - A name may render to several folders: with `package` set to `com/example`,
   `src/{{.package}}/App.java` becomes `src/com/example/App.java`.
 - A name may not point outside the destination (`..` is rejected).
+- Windows does not allow `| < > : " ? *` in file names, so a template that
+  uses a pipe in a name can't be installed there. Derive the name in a
+  variable instead and use that:
+
+  ```yaml
+  variables:
+    - name: file
+      default: "{{ .name | snake }}"     # then name files {{.file}}.dart.tmpl
+  ```
 
 ## Contents
 
@@ -57,6 +66,14 @@ Using a variable the template doesn't have is an error, so typos are caught.
 | `constant` | `USER_CARD` |
 | `upper`, `lower` | `USER CARD`, `user card` |
 
+| Helper | Example | Result |
+| --- | --- | --- |
+| `base` | `{{ "github.com/acme/tool" \| base }}` | `tool` |
+| `trimPrefix` | `{{ "lib/screens" \| trimPrefix "lib/" }}` | `screens` |
+| `trimSuffix` | `{{ "app.ts" \| trimSuffix ".ts" }}` | `app` |
+| `replace` | `{{ "a.b.c" \| replace "." "/" }}` | `a/b/c` |
+| `quote` | `{{ .dir \| quote }}` | the value quoted for a POSIX shell (hooks) |
+
 Everything in Go templates works too: `{{if}}`, `{{else}}`, `{{range}}`,
 `eq`, `ne`, `and`, `or`, `printf`.
 
@@ -79,8 +96,9 @@ variables:
     type: bool                              # yes/no; use in {{if .with_test}}
     default: true
 exclude:
-  - README.md                  # path.Match patterns, relative to the template
+  - README.md                  # glob patterns, relative to the template
   - docs                       # a folder is excluded with its contents
+  - "**/*.orig"                # ** matches any number of folders
 ```
 
 Variables are asked in order. Values given on the command line
@@ -169,6 +187,10 @@ Push the template folder to a git repository; others can then run
 ize new gh:you/repo          # template at the repository root
 ize new gh:you/repo/path@v1  # template in a subfolder, at tag v1
 ```
+
+`ize add` records where it got each template (in a `.ize-origin` file in
+the installed folder), so users can run `ize update` to get your latest
+version, or the same `@tag` again.
 
 To publish several templates, put each in its own subfolder with an
 `ize.yaml`. `ize add gh:you/repo` installs all of them. Tag releases so

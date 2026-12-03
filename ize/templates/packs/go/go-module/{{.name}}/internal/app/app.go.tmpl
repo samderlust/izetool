@@ -1,0 +1,17 @@
+// Package app holds the program logic, kept out of main so it can be tested.
+package app
+
+import (
+	"fmt"
+	"io"
+)
+
+// Run runs the program with args, writing output to out.
+func Run(args []string, out io.Writer) error {
+	name := "world"
+	if len(args) > 0 {
+		name = args[0]
+	}
+	_, err := fmt.Fprintf(out, "hello, %s\n", name)
+	return err
+}

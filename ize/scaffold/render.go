@@ -4,7 +4,6 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"strings"
 )
@@ -125,7 +124,7 @@ func renderPath(rel string, values map[string]any, isFile bool) (target string, 
 
 func excluded(patterns []string, rel string) bool {
 	for _, p := range patterns {
-		if ok, _ := path.Match(p, rel); ok {
+		if matchGlob(p, rel) {
 			return true
 		}
 	}

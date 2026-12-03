@@ -1,0 +1,31 @@
+import 'package:flutter/material.dart';
+{{ if .stateful }}
+class {{ .name | pascal }}Screen extends StatefulWidget {
+  const {{ .name | pascal }}Screen({super.key});
+
+  @override
+  State<{{ .name | pascal }}Screen> createState() => _{{ .name | pascal }}ScreenState();
+}
+
+class _{{ .name | pascal }}ScreenState extends State<{{ .name | pascal }}Screen> {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('{{ .name | pascal }}')),
+      body: const SizedBox.shrink(),
+    );
+  }
+}
+{{- else }}
+class {{ .name | pascal }}Screen extends StatelessWidget {
+  const {{ .name | pascal }}Screen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('{{ .name | pascal }}')),
+      body: const SizedBox.shrink(),
+    );
+  }
+}
+{{- end }}

@@ -33,7 +33,7 @@ hello → /home/sam/code
 dry run: nothing was written
 ```
 
-Supported: Linux, macOS.
+Supported: Linux, macOS, Windows.
 
 ## Install
 
@@ -43,10 +43,20 @@ Download a binary from the [releases page](https://github.com/samderlust/izetool
 go install github.com/samderlust/izetool/ize@latest
 ```
 
-Then install the starter templates:
+Then install the starter templates, and any [official packs](docs/packs.md)
+you want:
 
 ```bash
-ize init
+ize init                        # starters only
+ize init --pack flutter,go      # plus packs: flutter, go, react, node or all
+ize init --list                 # what each pack contains
+```
+
+Shell completion: `ize completion bash|zsh|fish|powershell` prints a
+script; see `ize completion <shell> --help` for where to put it. For example:
+
+```bash
+ize completion zsh > "${fpath[1]}/_ize"
 ```
 
 ## Usage
@@ -59,6 +69,7 @@ ize gen component name=user_card -n       # gen is an alias; -n is --dry-run
 ize new ./path/to/template                # use a template folder directly
 ize new gh:owner/repo/path@v1 my-app      # use a template from git
 ize add gh:owner/templates                # install a template or a whole pack
+ize update                                # reinstall templates added with ize add
 ```
 
 | Flag | Meaning |
@@ -71,9 +82,10 @@ ize add gh:owner/templates                # install a template or a whole pack
 | `--run-hooks` | Run the template's commands without asking (for templates from git). |
 | `--no-hooks` | Don't run the template's commands. |
 
-Without `--force` or `--skip-existing`, ize stops before writing anything if a
-file would be replaced. Files that already have the same content are left
-alone.
+Without `--force` or `--skip-existing`, ize asks what to do for each file
+whose content differs (overwrite, skip, or the same for all the rest, or
+abort). Without a terminal it stops before writing anything instead. Files
+that already have the same content are left alone.
 
 ## Where templates live
 
@@ -105,8 +117,9 @@ example offline.
 installs it into your template folder (`--project` for `.ize/templates`)
 so you can use it by name. A folder with an `ize.yaml` is one template; a
 folder without one installs every subfolder that has one, so a single
-repository can be a pack. `ize add --force` replaces, and so updates,
-installed templates.
+repository can be a pack. ize records where each template came from, so
+`ize update [name...]` (`--project` for `.ize/templates`) fetches them
+again and replaces the installed copies.
 
 ## Writing templates
 
@@ -115,9 +128,9 @@ See [docs/templates.md](docs/templates.md). In short:
 ```text
 component/
 ├── ize.yaml
-└── {{.name | snake}}/
-    ├── {{.name | snake}}.dart.tmpl
-    └── {{if .with_test}}{{.name | snake}}_test.dart{{end}}.tmpl
+└── {{.file}}/
+    ├── {{.file}}.dart.tmpl
+    └── {{if .with_test}}{{.file}}_test.dart{{end}}.tmpl
 ```
 
 ```yaml
@@ -127,6 +140,8 @@ variables:
   - name: name
     prompt: Component name
     required: true
+  - name: file                            # file names can't contain | on Windows,
+    default: "{{ .name | snake }}"        # so derive names in variables
   - name: with_test
     type: bool
     default: true
@@ -144,11 +159,11 @@ hooks:
 | Command | Usage |
 | --- | --- |
 | flutter create | `ize flutter create <name> [--template=<template>]`: run `flutter create`, then apply a template inside the project. |
-| flutter feature | `ize flutter feature <name>`: create `lib/features/<name>` with domain, presentation, application and infrastructure layers. |
+| flutter feature | `ize flutter feature <name>`: create `lib/features/<name>` with domain, presentation, application and infrastructure layers. The `flutter` pack's `flutter-feature` template does the same with starter code you can edit. |
 | flutter uploadkeystore | `ize flutter uploadkeystore [--keystore=~/upload-keystore.jks]`: create an Android upload keystore, write `android/key.properties` and add release signing to the Gradle file. Safe to run again. |
 | strinjson | `ize strinjson [--input=<file or folder>] [--dir-key]`: extract string literals from `.dart` files into an i18n JSON file. |
-| goencap | `ize goencap --file=model.go [--type=user]`: generate getters, setters and an interface for unexported struct fields. |
 | make | Deprecated: `ize make <template> --name=a,b` is `ize new <template> s1=a s2=b`. |
+| goencap | Deprecated and hidden; will be removed. Generates getters, setters and an interface for unexported struct fields. |
 
 Run `ize <command> --help` for details.
 

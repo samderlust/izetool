@@ -6,7 +6,7 @@ builds:
     binary: ize
     env:
       - CGO_ENABLED=0
-    goos: [linux, darwin]
+    goos: [linux, darwin, windows]
     goarch: [amd64, arm64]
     ldflags:
       - -s -w -X main.version={{.Version}}
@@ -14,9 +14,41 @@ builds:
 archives:
   - formats: [tar.gz]
     name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
 
 checksum:
   name_template: checksums.txt
 
 changelog:
   sort: asc
+
+# Homebrew and Scoop publishing is skipped until the tap repositories and
+# their tokens exist; see docs/releasing.md.
+homebrew_casks:
+  - name: ize
+    repository:
+      owner: samderlust
+      name: homebrew-tap
+      token: '{{ index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}'
+    homepage: https://github.com/samderlust/izetool
+    description: Generate projects and code from templates
+    license: MIT
+    skip_upload: '{{ if index .Env "HOMEBREW_TAP_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'
+    hooks:
+      post:
+        # The binary is not notarized: drop the quarantine flag so macOS runs it.
+        install_steps: |
+          run "/usr/bin/xattr", args: ["-dr", "com.apple.quarantine", "{{ .StagedPath }}/ize"]
+
+scoops:
+  - name: ize
+    repository:
+      owner: samderlust
+      name: scoop-bucket
+      token: '{{ index .Env "SCOOP_BUCKET_GITHUB_TOKEN" }}'
+    homepage: https://github.com/samderlust/izetool
+    description: Generate projects and code from templates
+    license: MIT
+    skip_upload: '{{ if index .Env "SCOOP_BUCKET_GITHUB_TOKEN" }}false{{ else }}true{{ end }}'

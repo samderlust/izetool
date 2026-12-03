@@ -30,8 +30,10 @@ const (
 // Encap builds the goencap command.
 func Encap() *cobra.Command {
 	cmd := &cobra.Command{
-		Use:   "goencap",
-		Short: "Encapsulate the struct",
+		Use:        "goencap",
+		Short:      "Encapsulate the struct",
+		Hidden:     true,
+		Deprecated: "it is unrelated to templates and will be removed in a future release",
 		Long: `Generate getters, setters and an interface for the unexported fields of
 the structs in a Go file.
 

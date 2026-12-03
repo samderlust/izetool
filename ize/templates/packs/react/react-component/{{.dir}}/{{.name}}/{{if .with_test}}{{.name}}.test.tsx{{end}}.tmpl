@@ -1,0 +1,10 @@
+{{ if eq .test_runner "vitest" }}import { describe, expect, it } from 'vitest';
+{{ end }}import { render, screen } from '@testing-library/react';
+import { {{ .name }} } from './{{ .name }}';
+
+describe('{{ .name }}', () => {
+  it('renders its children', () => {
+    render(<{{ .name }}>hello</{{ .name }}>);
+    expect(screen.getByText('hello')).toBeTruthy();
+  });
+});

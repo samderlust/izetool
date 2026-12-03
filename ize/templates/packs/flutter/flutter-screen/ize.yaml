@@ -1,0 +1,34 @@
+name: flutter-screen
+description: Flutter screen widget, optionally registered as a go_router route
+variables:
+  - name: name
+    prompt: Screen name (snake_case)
+    required: true
+    pattern: ^[a-z][a-z0-9_]*$
+  - name: stateful
+    prompt: Stateful widget?
+    type: bool
+    default: false
+  - name: dir
+    prompt: Screens folder
+    default: lib/screens
+  - name: add_route
+    prompt: Add a route to the router file?
+    type: bool
+    default: false
+  - name: router
+    prompt: Router file (needs // ize:imports and // ize:routes markers)
+    default: lib/router.dart
+inject:
+  - path: "{{ .router }}"
+    when: "{{ .add_route }}"
+    after: "// ize:imports"
+    content: "import '{{ .dir | trimPrefix \"lib/\" }}/{{ .name }}_screen.dart';"
+  - path: "{{ .router }}"
+    when: "{{ .add_route }}"
+    after: "// ize:routes"
+    content: |
+      GoRoute(
+        path: '/{{ .name | kebab }}',
+        builder: (context, state) => const {{ .name | pascal }}Screen(),
+      ),

@@ -58,6 +58,8 @@ func TestRunInject(t *testing.T) {
 variables:
   - name: name
     required: true
+  - name: file
+    default: "{{ .name | snake }}"
   - name: route
     type: bool
     default: true
@@ -70,8 +72,8 @@ inject:
     at: end
     content: "export '{{ .name | snake }}_screen.dart';"
 `,
-		"lib/screens/{{.name | snake}}_screen.dart.tmpl": "class {{ .name | pascal }}Screen {}\n",
-		"lib/screens/screens.dart":                       "// barrel\n",
+		"lib/screens/{{.file}}_screen.dart.tmpl": "class {{ .name | pascal }}Screen {}\n",
+		"lib/screens/screens.dart":               "// barrel\n",
 	})
 	dest := t.TempDir()
 	writeTree(t, dest, map[string]string{"lib/router.dart": "final routes = {\n  // ize:routes\n};\n"})

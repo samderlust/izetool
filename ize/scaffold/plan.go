@@ -38,6 +38,10 @@ const (
 type Step struct {
 	Action
 	Status Status
+	// Differs is set on a conflict caused by different content, which
+	// can be resolved by overwriting or skipping (unlike a file where a
+	// folder should be).
+	Differs bool
 }
 
 // Plan compares actions with what is already in dest.
@@ -77,7 +81,7 @@ func Plan(actions []Action, dest string, policy Policy) ([]Step, error) {
 				st = Conflict
 			}
 		}
-		steps = append(steps, Step{Action: a, Status: st})
+		steps = append(steps, Step{Action: a, Status: st, Differs: st == Conflict && !a.Dir && info != nil && !info.IsDir()})
 	}
 	return steps, nil
 }

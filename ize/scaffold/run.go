@@ -86,6 +86,11 @@ func Run(o Options) error {
 		printCommands(o.Out, cmds)
 	}
 
+	if Count(steps, Conflict) > 0 && o.Prompter != nil && !o.DryRun {
+		if err := resolveConflicts(steps, o.Prompter); err != nil {
+			return err
+		}
+	}
 	if n := Count(steps, Conflict); n > 0 {
 		return fmt.Errorf("%d path(s) already exist with different content: use --force to overwrite or --skip-existing to keep them", n)
 	}
@@ -104,6 +109,46 @@ func Run(o Options) error {
 		return err
 	}
 	return runHooks(cmds, dest, o.Out)
+}
+
+var conflictChoices = []string{"abort", "overwrite", "skip", "overwrite-all", "skip-all"}
+
+// resolveConflicts asks what to do with each file whose content differs.
+func resolveConflicts(steps []Step, p Prompter) error {
+	v := Variable{Name: "conflict", Type: TypeChoice, Choices: conflictChoices}
+	var all Status
+	for i := range steps {
+		s := &steps[i]
+		if s.Status != Conflict || !s.Differs {
+			continue
+		}
+		if all != "" {
+			s.Status = all
+			continue
+		}
+		v.Prompt = s.Path + " already exists with different content"
+		answer, err := p.Ask(v, "abort")
+		if err != nil {
+			return err
+		}
+		choice, err := v.Parse(answer)
+		if err != nil {
+			return err
+		}
+		switch choice {
+		case "overwrite":
+			s.Status = Overwrite
+		case "skip":
+			s.Status = Skip
+		case "overwrite-all":
+			s.Status, all = Overwrite, Overwrite
+		case "skip-all":
+			s.Status, all = Skip, Skip
+		default:
+			return errors.New("aborted: nothing was written")
+		}
+	}
+	return nil
 }
 
 // LinePrompter asks questions on a line-based reader and writer.

@@ -68,11 +68,17 @@ func TestRemoteNameAndString(t *testing.T) {
 // gitRepo creates a git repository with files committed on main and
 // returns its file:// URL and a function that commits more files.
 func gitRepo(t *testing.T, files map[string]string) (url string, commit func(files map[string]string, tag string)) {
+	url, commit, _ = gitRepoDir(t, files)
+	return url, commit
+}
+
+// gitRepoDir is gitRepo that also returns the repository folder.
+func gitRepoDir(t *testing.T, files map[string]string) (url string, commit func(files map[string]string, tag string), dir string) {
 	t.Helper()
 	if _, err := exec.LookPath("git"); err != nil {
 		t.Skip("git not installed")
 	}
-	dir := t.TempDir()
+	dir = t.TempDir()
 	run := func(args ...string) {
 		t.Helper()
 		cmd := exec.Command("git", append([]string{"-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false"}, args...)...)
@@ -91,7 +97,16 @@ func gitRepo(t *testing.T, files map[string]string) (url string, commit func(fil
 		}
 	}
 	commit(files, "")
-	return "file://" + filepath.ToSlash(dir), commit
+	return fileURL(dir), commit, dir
+}
+
+// fileURL turns a local path into a file URL: file:///C:/x on Windows.
+func fileURL(dir string) string {
+	p := filepath.ToSlash(dir)
+	if !strings.HasPrefix(p, "/") {
+		p = "/" + p
+	}
+	return "file://" + p
 }
 
 func quiet(t *testing.T) *bytes.Buffer {
@@ -133,7 +148,7 @@ func TestFetch(t *testing.T) {
 
 func TestFetchUsesCacheWhenOffline(t *testing.T) {
 	log := quiet(t)
-	url, _ := gitRepo(t, map[string]string{"a.txt": "hi"})
+	url, _, repo := gitRepoDir(t, map[string]string{"a.txt": "hi"})
 	cache := t.TempDir()
 	r := Remote{URL: url}
 	if _, err := Fetch(r, cache); err != nil {
@@ -141,7 +156,7 @@ func TestFetchUsesCacheWhenOffline(t *testing.T) {
 	}
 
 	// Make the repository unreachable.
-	if err := os.RemoveAll(strings.TrimPrefix(url, "file://")); err != nil {
+	if err := os.RemoveAll(repo); err != nil {
 		t.Fatal(err)
 	}
 	dir, err := Fetch(r, cache)

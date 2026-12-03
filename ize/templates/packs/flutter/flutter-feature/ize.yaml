@@ -1,0 +1,10 @@
+name: flutter-feature
+description: Flutter feature folder with domain, infrastructure, application and presentation layers
+variables:
+  - name: name
+    prompt: Feature name (snake_case)
+    required: true
+    pattern: ^[a-z][a-z0-9_]*$
+  - name: root
+    prompt: Features folder
+    default: lib/features

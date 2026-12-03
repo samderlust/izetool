@@ -1,0 +1,10 @@
+name: go-package
+description: Go package with a doc comment and a test file
+variables:
+  - name: name
+    prompt: Package name
+    required: true
+    pattern: ^[a-z][a-z0-9]*$
+  - name: dir
+    prompt: Parent folder
+    default: internal

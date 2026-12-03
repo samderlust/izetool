@@ -1,0 +1,9 @@
+{{ if .with_css }}import styles from './{{ .name }}.module.css';
+
+{{ end }}export interface {{ .name }}Props {
+  children?: React.ReactNode;
+}
+
+export function {{ .name }}({ children }: {{ .name }}Props) {
+  return <div{{ if .with_css }} className={styles.root}{{ end }}>{children}</div>;
+}

@@ -1,0 +1,23 @@
+name: go-module
+description: Go module with a command, an internal package, tests and a Makefile
+variables:
+  - name: module
+    prompt: Module path (e.g. github.com/you/tool)
+    required: true
+    pattern: ^[A-Za-z0-9._~/-]+$
+  - name: name
+    prompt: Folder and command name
+    default: "{{ .module | base }}"
+    pattern: ^[a-z][a-z0-9_-]*$
+  - name: go_version
+    prompt: Go version
+    default: "1.24"
+  - name: git_init
+    prompt: Create a git repository?
+    type: bool
+    default: false
+hooks:
+  post:
+    - run: git init -q
+      dir: "{{ .name }}"
+      when: "{{ .git_init }}"

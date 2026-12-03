@@ -1,0 +1,5 @@
+import '{{ .name }}.dart';
+
+abstract interface class {{ .name | pascal }}Repository {
+  Future<List<{{ .name | pascal }}>> fetchAll();
+}

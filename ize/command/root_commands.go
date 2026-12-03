@@ -10,6 +10,7 @@ import (
 	"github.com/samderlust/izetool/ize/command/make"
 	"github.com/samderlust/izetool/ize/command/newcmd"
 	"github.com/samderlust/izetool/ize/command/strinjson"
+	"github.com/samderlust/izetool/ize/command/update"
 	"github.com/spf13/cobra"
 )
 
@@ -27,6 +28,7 @@ func RootCommand(version string) *cobra.Command {
 	cmd.AddCommand(newcmd.New())
 	cmd.AddCommand(list.List())
 	cmd.AddCommand(add.Add())
+	cmd.AddCommand(update.Update())
 	cmd.AddCommand(inits.InitIzeTool())
 	cmd.AddCommand(make.Make())
 	cmd.AddCommand(flutter.Cmd())

@@ -7,7 +7,6 @@ import (
 	"io"
 	"io/fs"
 	"os"
-	"path"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -32,8 +31,9 @@ type Manifest struct {
 	Name        string     `yaml:"name"`
 	Description string     `yaml:"description"`
 	Variables   []Variable `yaml:"variables"`
-	// Exclude lists slash-separated path.Match patterns, relative to the
-	// template folder. A matching folder is excluded with its contents.
+	// Exclude lists slash-separated glob patterns, relative to the
+	// template folder; "**" matches any number of folders. A matching
+	// folder is excluded with its contents.
 	Exclude []string `yaml:"exclude"`
 	// Inject inserts text into files of the destination.
 	Inject []Inject `yaml:"inject"`
@@ -152,7 +152,7 @@ func (m *Manifest) validate() error {
 		}
 	}
 	for _, p := range m.Exclude {
-		if _, err := path.Match(p, ""); err != nil {
+		if err := validGlob(p); err != nil {
 			return fmt.Errorf("invalid exclude pattern %q: %w", p, err)
 		}
 	}

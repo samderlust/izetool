@@ -1,0 +1,21 @@
+import 'package:flutter/foundation.dart';
+
+import '../domain/{{ .name }}.dart';
+import '../domain/{{ .name }}_repository.dart';
+
+class {{ .name | pascal }}Controller extends ChangeNotifier {
+  {{ .name | pascal }}Controller(this._repository);
+
+  final {{ .name | pascal }}Repository _repository;
+
+  List<{{ .name | pascal }}> items = const [];
+  bool loading = false;
+
+  Future<void> load() async {
+    loading = true;
+    notifyListeners();
+    items = await _repository.fetchAll();
+    loading = false;
+    notifyListeners();
+  }
+}

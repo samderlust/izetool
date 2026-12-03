@@ -1,0 +1,13 @@
+import 'package:flutter/material.dart';
+
+class {{ .name | pascal }}Screen extends StatelessWidget {
+  const {{ .name | pascal }}Screen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('{{ .name | pascal }}')),
+      body: const Center(child: Text('{{ .name | pascal }}')),
+    );
+  }
+}

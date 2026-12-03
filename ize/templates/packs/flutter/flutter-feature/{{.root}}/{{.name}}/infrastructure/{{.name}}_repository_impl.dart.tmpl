@@ -1,0 +1,9 @@
+import '../domain/{{ .name }}.dart';
+import '../domain/{{ .name }}_repository.dart';
+
+class {{ .name | pascal }}RepositoryImpl implements {{ .name | pascal }}Repository {
+  @override
+  Future<List<{{ .name | pascal }}>> fetchAll() async {
+    return const [];
+  }
+}

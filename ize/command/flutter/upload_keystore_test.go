@@ -5,6 +5,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -37,6 +38,7 @@ func TestPromptDName(t *testing.T) {
 func TestExpandHome(t *testing.T) {
 	home := t.TempDir()
 	t.Setenv("HOME", home)
+	t.Setenv("USERPROFILE", home)
 
 	got, err := expandHome("~/keys/upload.jks")
 	if err != nil {
@@ -67,7 +69,7 @@ func TestWriteKeyProperties(t *testing.T) {
 		t.Fatalf("got %q, want %q", got, want)
 	}
 	info, _ := os.Stat(path)
-	if perm := info.Mode().Perm(); perm != 0o600 {
+	if perm := info.Mode().Perm(); runtime.GOOS != "windows" && perm != 0o600 {
 		t.Fatalf("key.properties permissions = %o, want 600", perm)
 	}
 }
