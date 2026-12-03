@@ -1,17 +1,18 @@
+// Package flutter holds the Flutter-specific commands.
 package flutter
 
 import (
 	"github.com/spf13/cobra"
 )
 
-// FlutterCmd groups the Flutter subcommands.
-func FlutterCmd() *cobra.Command {
+// Cmd groups the Flutter subcommands.
+func Cmd() *cobra.Command {
 	flutterCmd := &cobra.Command{
 		Use:   "flutter",
 		Short: "command lines for Flutter",
 	}
-	flutterCmd.AddCommand(FlutterCreate())
+	flutterCmd.AddCommand(Create())
 	flutterCmd.AddCommand(UploadKeystore())
-	flutterCmd.AddCommand(FlutterFeature())
+	flutterCmd.AddCommand(Feature())
 	return flutterCmd
 }

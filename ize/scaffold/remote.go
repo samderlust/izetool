@@ -63,8 +63,8 @@ func ParseRemote(s string) (Remote, error) {
 		if !ok {
 			continue
 		}
-		if i := strings.Index(rest, "@"); i >= 0 {
-			rest, r.Ref = rest[:i], rest[i+1:]
+		if before, ref, ok := strings.Cut(rest, "@"); ok {
+			rest, r.Ref = before, ref
 		}
 		parts := strings.Split(strings.Trim(rest, "/"), "/")
 		if len(parts) < 2 || parts[0] == "" || parts[1] == "" {

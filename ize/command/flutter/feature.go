@@ -13,14 +13,14 @@ import (
 // featureNameRe matches a Dart file-name-safe feature name (snake_case).
 var featureNameRe = regexp.MustCompile(`^[a-z][a-z0-9_]*$`)
 
-// FlutterFeature creates a feature folder under lib/features.
-func FlutterFeature() *cobra.Command {
+// Feature creates a feature folder under lib/features.
+func Feature() *cobra.Command {
 	return &cobra.Command{
 		Use:   "feature <name>",
 		Short: "create a feature folder in lib/features",
 		Long:  "create lib/features/<name> with domain, presentation, application and infrastructure layers",
 		Args:  cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(_ *cobra.Command, args []string) error {
 			name := args[0]
 			cwd, err := os.Getwd()
 			if err != nil {

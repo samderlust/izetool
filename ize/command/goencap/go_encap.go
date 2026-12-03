@@ -44,7 +44,7 @@ Use it with go generate:
 
     //go:generate ize goencap --type user`,
 		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			file, _ := cmd.Flags().GetString(fileFlag)
 			types, _ := cmd.Flags().GetStringSlice(typeFlag)
 			output, _ := cmd.Flags().GetString(outputFlag)

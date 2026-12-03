@@ -1,3 +1,4 @@
+// Package utils holds small helpers shared by the commands.
 package utils
 
 import "fmt"

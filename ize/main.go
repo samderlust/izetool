@@ -1,3 +1,4 @@
+// Command ize generates projects and code from templates.
 package main
 
 import (

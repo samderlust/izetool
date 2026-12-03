@@ -143,7 +143,10 @@ func TestShellQuoteAndTruthy(t *testing.T) {
 	if got := shellQuote(`a'b c`); got != `'a'\''b c'` {
 		t.Errorf("shellQuote: %s", got)
 	}
-	for s, want := range map[string]bool{"": false, " false ": false, "no": false, "0": false, "true": true, "yes": true, "x": true} {
+	if truthy("  false\n") {
+		t.Error("surrounding whitespace is not ignored")
+	}
+	for s, want := range map[string]bool{"": false, "false": false, "no": false, "0": false, "true": true, "yes": true, "x": true} {
 		if truthy(s) != want {
 			t.Errorf("truthy(%q) = %v", s, !want)
 		}

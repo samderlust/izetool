@@ -1,3 +1,4 @@
+// Package make implements the deprecated `ize make`.
 package make
 
 import (

@@ -16,8 +16,8 @@ import (
 
 const templateFlag = "template"
 
-// FlutterCreate runs `flutter create` and then applies a template.
-func FlutterCreate() *cobra.Command {
+// Create runs `flutter create` and then applies a template.
+func Create() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create <name>",
 		Short: "create a new Flutter project",

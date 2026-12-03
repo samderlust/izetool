@@ -1,3 +1,4 @@
+// Package inits implements `ize init`.
 package inits
 
 import (
@@ -30,7 +31,7 @@ func InitIzeTool() *cobra.Command {
 (~/.config/ize/templates), or with --project into .ize/templates in the
 current folder so they can be committed and shared with a team.`,
 		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			force, _ := cmd.Flags().GetBool(forceFlag)
 			project, _ := cmd.Flags().GetBool(projectFlag)
 

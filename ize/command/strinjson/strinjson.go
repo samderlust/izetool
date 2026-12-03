@@ -25,8 +25,8 @@ const (
 	maxKeyLen  = 30
 )
 
-// StrinJson builds the strinjson command.
-func StrinJson() *cobra.Command {
+// Command builds the strinjson command.
+func Command() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "strinjson",
 		Short: "extract Dart strings into an i18n JSON file",
@@ -126,7 +126,7 @@ func readDartFile(path string) (map[string]string, error) {
 	if err != nil {
 		return nil, err
 	}
-	defer f.Close()
+	defer func() { _ = f.Close() }()
 	texts, err := extractStrings(f)
 	if err != nil {
 		return nil, fmt.Errorf("read %s: %w", path, err)
@@ -220,7 +220,7 @@ func writeJSON(data map[string]any, output string) error {
 	enc.SetEscapeHTML(false)
 	enc.SetIndent("", "  ")
 	if err := enc.Encode(data); err != nil {
-		f.Close()
+		_ = f.Close()
 		return fmt.Errorf("write %s: %w", output, err)
 	}
 	if err := f.Close(); err != nil {

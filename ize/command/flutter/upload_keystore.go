@@ -35,7 +35,7 @@ android/key.properties and configure release signing in
 android/app/build.gradle or build.gradle.kts. Run it from the root of a
 Flutter project.`,
 		Args: cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			keystoreArg, _ := cmd.Flags().GetString(keystoreFlag)
 			keystorePath, err := expandHome(keystoreArg)
 			if err != nil {
@@ -171,7 +171,7 @@ func promptDName(in *bufio.Reader, out io.Writer) (string, error) {
 	for i, f := range dnFields {
 		fmt.Fprintf(out, "%s: ", f.prompt)
 		line, err := in.ReadString('\n')
-		if err != nil && !(errors.Is(err, io.EOF) && line != "") {
+		if err != nil && (!errors.Is(err, io.EOF) || line == "") {
 			return "", fmt.Errorf("read %s: %w", strings.ToLower(f.prompt), err)
 		}
 		values[i] = strings.TrimSpace(line)
@@ -268,7 +268,7 @@ func ensureGitignored(dir, entry string) error {
 		return fmt.Errorf("open %s: %w", path, err)
 	}
 	if _, err := f.WriteString(prefix + entry + "\n"); err != nil {
-		f.Close()
+		_ = f.Close()
 		return fmt.Errorf("write %s: %w", path, err)
 	}
 	return f.Close()

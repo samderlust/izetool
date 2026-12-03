@@ -17,7 +17,7 @@ func List() *cobra.Command {
 		Aliases: []string{"ls"},
 		Short:   "list available templates",
 		Args:    cobra.NoArgs,
-		RunE: func(cmd *cobra.Command, args []string) error {
+		RunE: func(cmd *cobra.Command, _ []string) error {
 			cwd, err := os.Getwd()
 			if err != nil {
 				return fmt.Errorf("get working directory: %w", err)

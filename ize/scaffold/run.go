@@ -135,7 +135,7 @@ func (p *LinePrompter) Ask(v Variable, def string) (string, error) {
 		fmt.Fprintf(p.out, "%s: ", label)
 	}
 	line, err := p.in.ReadString('\n')
-	if err != nil && !(errors.Is(err, io.EOF) && line != "") {
+	if err != nil && (!errors.Is(err, io.EOF) || line == "") {
 		return "", fmt.Errorf("read answer for %s: %w", v.Name, err)
 	}
 	if line = strings.TrimSpace(line); line == "" {

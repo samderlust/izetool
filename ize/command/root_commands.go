@@ -1,3 +1,4 @@
+// Package command assembles the ize command tree.
 package command
 
 import (
@@ -28,9 +29,9 @@ func RootCommand(version string) *cobra.Command {
 	cmd.AddCommand(add.Add())
 	cmd.AddCommand(inits.InitIzeTool())
 	cmd.AddCommand(make.Make())
-	cmd.AddCommand(flutter.FlutterCmd())
+	cmd.AddCommand(flutter.Cmd())
 	cmd.AddCommand(goencap.Encap())
-	cmd.AddCommand(strinjson.StrinJson())
+	cmd.AddCommand(strinjson.Command())
 
 	return cmd
 }
