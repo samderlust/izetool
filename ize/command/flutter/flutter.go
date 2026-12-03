@@ -4,19 +4,14 @@ import (
 	"github.com/spf13/cobra"
 )
 
+// FlutterCmd groups the Flutter subcommands.
 func FlutterCmd() *cobra.Command {
 	flutterCmd := &cobra.Command{
 		Use:   "flutter",
 		Short: "command lines for Flutter",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) == 0 {
-				cmd.Help()
-			}
-
-			return nil
-		},
 	}
 	flutterCmd.AddCommand(FlutterCreate())
 	flutterCmd.AddCommand(UploadKeystore())
+	flutterCmd.AddCommand(FlutterFeature())
 	return flutterCmd
 }

@@ -1,1 +1,5 @@
-{}
+{
+  "lib/core": ["constants", "theme", "utils", "widgets"],
+  "lib/features": [],
+  "assets/images": []
+}

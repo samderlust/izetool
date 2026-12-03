@@ -1,16 +1,13 @@
 package utils
 
-import (
-	"fmt"
-	"log"
-)
+import "fmt"
 
-// LogDone log when a task is done
+// LogDone prints a completed-step message.
 func LogDone(msg string) {
-	log.Println(fmt.Sprintf("\n✅  %s", msg))
+	fmt.Printf("✅  %s\n", msg)
 }
 
-// LogStart log when a task is done
+// LogStart prints a started-step message.
 func LogStart(msg string) {
-	log.Println(fmt.Sprintf("\n▶️  %s", msg))
+	fmt.Printf("▶️  %s\n", msg)
 }

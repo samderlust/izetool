@@ -2,23 +2,25 @@ package utils
 
 import (
 	"fmt"
-	"log"
 	"time"
 
 	"github.com/briandowns/spinner"
 )
 
+// TaskWrapper runs task behind a spinner and reports whether it succeeded.
+// The task's error is returned, wrapped with taskName.
 func TaskWrapper(taskName string, task func() error) error {
-	theSpinner := spinner.New(spinner.CharSets[33], 100*time.Millisecond)
-	theSpinner.Prefix = fmt.Sprintf("\n▶️  %s: RUNNING ", taskName)
-	theSpinner.FinalMSG = fmt.Sprintf("\n✅  %s: COMPLETED", taskName)
-	theSpinner.Start()
+	s := spinner.New(spinner.CharSets[33], 100*time.Millisecond)
+	s.Prefix = fmt.Sprintf("▶️  %s: RUNNING ", taskName)
+	s.Start()
+
 	if err := task(); err != nil {
-		log.Println(fmt.Sprintf("\n🚫  %s: FAILED", taskName))
-		return err
+		s.FinalMSG = fmt.Sprintf("🚫  %s: FAILED\n", taskName)
+		s.Stop()
+		return fmt.Errorf("%s: %w", taskName, err)
 	}
 
-	theSpinner.Stop()
-	log.Println("\n---------------------")
+	s.FinalMSG = fmt.Sprintf("✅  %s: COMPLETED\n", taskName)
+	s.Stop()
 	return nil
 }

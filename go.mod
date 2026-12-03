@@ -1,19 +1,25 @@
-module com.samderlust/izetool
+module github.com/samderlust/izetool
 
-go 1.18
+go 1.26.0
 
 require (
-	github.com/briandowns/spinner v1.19.0
-	github.com/pkg/errors v0.9.1
-	github.com/spf13/cobra v1.5.0
-	golang.org/x/term v0.0.0-20220919170432-7a66f970e087
+	github.com/briandowns/spinner v1.23.2
+	github.com/iancoleman/strcase v0.3.0
+	github.com/spf13/cobra v1.10.2
+	golang.org/x/term v0.48.0
+	golang.org/x/tools v0.53.0
 )
 
 require (
-	github.com/fatih/color v1.13.0 // indirect
-	github.com/inconshreveable/mousetrap v1.0.1 // indirect
-	github.com/mattn/go-colorable v0.1.13 // indirect
-	github.com/mattn/go-isatty v0.0.16 // indirect
-	github.com/spf13/pflag v1.0.5 // indirect
-	golang.org/x/sys v0.0.0-20220928140112-f11e5e49a4ec // indirect
+	golang.org/x/mod v0.43.0 // indirect
+	golang.org/x/sync v0.25.0 // indirect
+)
+
+require (
+	github.com/fatih/color v1.19.0 // indirect
+	github.com/inconshreveable/mousetrap v1.1.0 // indirect
+	github.com/mattn/go-colorable v0.1.16 // indirect
+	github.com/mattn/go-isatty v0.0.24 // indirect
+	github.com/spf13/pflag v1.1.0 // indirect
+	golang.org/x/sys v0.50.0 // indirect
 )

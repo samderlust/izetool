@@ -1,83 +1,89 @@
 package utils
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"reflect"
+	"sort"
 	"strings"
-
-	"github.com/pkg/errors"
 )
 
-// CreateDirsRecursive create folders and files follow provided template
-func CreateDirsRecursive(template interface{}, pwd string) error {
-	var mapType map[string]interface{}
-	var arrType []interface{}
-
-	if reflect.TypeOf(template) != reflect.TypeOf(mapType) {
-		return errors.New("invalid template format")
+// CreateFromTemplate creates the folders and files described by template
+// under root.
+//
+// A template is a JSON object whose keys are folder paths and whose values
+// are arrays of child names. A child whose name contains a "." is created as
+// an empty file (existing files are left untouched); any other child is
+// created as a folder. Every "{{key}}" placeholder in a key or child name is
+// replaced with vars[key].
+func CreateFromTemplate(template any, vars map[string]string, root string) error {
+	entries, ok := template.(map[string]any)
+	if !ok {
+		return errors.New("invalid template: top level must be a JSON object")
 	}
 
-	for key, val := range template.(map[string]interface{}) {
-		parentPath := filepath.Join(pwd, key)
-		if err := os.MkdirAll(parentPath, 0777); err != nil {
-			fmt.Println(err)
+	// Sorted so parents are created before children and output is stable.
+	keys := make([]string, 0, len(entries))
+	for k := range entries {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+
+	for _, key := range keys {
+		dir := filepath.Join(root, ReplacePlaceholders(key, vars))
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			return fmt.Errorf("create folder %s: %w", dir, err)
 		}
 
-		if reflect.TypeOf(val) != reflect.TypeOf(arrType) {
-			return errors.New("invalid format")
+		children, ok := entries[key].([]any)
+		if !ok {
+			return fmt.Errorf("invalid template: value of %q must be an array of names", key)
 		}
 
-		for _, v := range val.([]interface{}) {
-			childPath := filepath.Join(parentPath, v.(string))
-			if strings.Contains(childPath, ".") {
-				_, err := os.Create(childPath)
-				if err != nil {
-					return nil
+		for _, c := range children {
+			name, ok := c.(string)
+			if !ok {
+				return fmt.Errorf("invalid template: %q contains a non-string entry %v", key, c)
+			}
+			name = ReplacePlaceholders(name, vars)
+			path := filepath.Join(dir, name)
+
+			if IsFileName(name) {
+				if err := TouchFile(path); err != nil {
+					return err
 				}
-			} else {
-				if err := os.Mkdir(childPath, 0777); err != nil {
-					return nil
-				}
+			} else if err := os.MkdirAll(path, 0o755); err != nil {
+				return fmt.Errorf("create folder %s: %w", path, err)
 			}
 		}
 	}
 	return nil
 }
 
-// CreateDirsRecursiveWithName create folders and files follow provided template
-func CreateDirsRecursiveWithName(template interface{}, flagMap map[string]string, pwd string) error {
-	var mapType map[string]interface{}
-	var arrType []interface{}
+// IsFileName reports whether the last element of name looks like a file
+// (contains a "."). Dots in parent folders are ignored.
+func IsFileName(name string) bool {
+	return strings.Contains(filepath.Base(name), ".")
+}
 
-	if reflect.TypeOf(template) != reflect.TypeOf(mapType) {
-		return errors.New("invalid template format")
+// TouchFile creates an empty file at path, creating parent folders as
+// needed. An existing file is left unchanged.
+func TouchFile(path string) error {
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		return fmt.Errorf("create folder %s: %w", filepath.Dir(path), err)
 	}
-
-	for key, val := range template.(map[string]interface{}) {
-		parentPath := filepath.Join(pwd, key)
-		if err := os.MkdirAll(StringTemplateReplace(parentPath, flagMap), 0777); err != nil {
-			fmt.Println(err)
-		}
-
-		if reflect.TypeOf(val) != reflect.TypeOf(arrType) {
-			return errors.New("invalid format")
-		}
-
-		for _, v := range val.([]interface{}) {
-			childPath := filepath.Join(parentPath, v.(string))
-			if strings.Contains(childPath, ".") {
-				_, err := os.Create(StringTemplateReplace(childPath, flagMap))
-				if err != nil {
-					return nil
-				}
-			} else {
-				if err := os.Mkdir(StringTemplateReplace(childPath, flagMap), 0777); err != nil {
-					return nil
-				}
-			}
-		}
+	f, err := os.OpenFile(path, os.O_WRONLY|os.O_CREATE, 0o644)
+	if err != nil {
+		return fmt.Errorf("create file %s: %w", path, err)
 	}
-	return nil
+	return f.Close()
+}
+
+// ReplacePlaceholders replaces every "{{key}}" in s with vars[key].
+func ReplacePlaceholders(s string, vars map[string]string) string {
+	for key, val := range vars {
+		s = strings.ReplaceAll(s, "{{"+key+"}}", val)
+	}
+	return s
 }

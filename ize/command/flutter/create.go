@@ -1,78 +1,64 @@
 package flutter
 
 import (
-	"encoding/json"
+	"bytes"
 	"fmt"
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strings"
 
-	"com.samderlust/izetool/ize/utils"
-	"github.com/pkg/errors"
+	"github.com/samderlust/izetool/ize/utils"
 	"github.com/spf13/cobra"
 )
 
-const (
-	templateFlag = "template"
-)
+const templateFlag = "template"
 
-// FlutterCreate create flutter project and customized folders
+// FlutterCreate runs `flutter create` and then applies a folder template.
 func FlutterCreate() *cobra.Command {
 	cmd := &cobra.Command{
 		Use:   "create <name>",
 		Short: "create a new Flutter project",
-		Long:  `create a new Flutter project and template folder`,
+		Long:  "create a new Flutter project, then create the folders and files of a template inside it",
 		Args:  cobra.ExactArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			name := args[0]
+			template, _ := cmd.Flags().GetString(templateFlag)
 
 			cwd, err := os.Getwd()
 			if err != nil {
-				return errors.Wrap(err, "failed to Getwd")
+				return fmt.Errorf("get working directory: %w", err)
 			}
 
-			template, _ := cmd.Flags().GetString(templateFlag)
-			path := filepath.Join(cwd, name)
-
-			templatePath, err := utils.GetTemplateFilePath(template)
+			// Load the template first so a typo fails before anything is created.
+			data, err := utils.LoadTemplate(template)
 			if err != nil {
 				return err
 			}
 
-			// run flutter create
-			createCmd := exec.Command("flutter", "create", name)
-			utils.TaskWrapper(
-				fmt.Sprintf("Creating Flutter Project: %s ", name),
+			err = utils.TaskWrapper(
+				fmt.Sprintf("Creating Flutter project: %s", name),
 				func() error {
-					return createCmd.Run()
+					var out bytes.Buffer
+					c := exec.Command("flutter", "create", name)
+					c.Stdout, c.Stderr = &out, &out
+					if err := c.Run(); err != nil {
+						return fmt.Errorf("flutter create: %w\n%s", err, strings.TrimSpace(out.String()))
+					}
+					return nil
 				},
 			)
-
-			//read from json template file and create files and folders
-			templFile, err := os.ReadFile(templatePath)
 			if err != nil {
-				return errors.Wrap(err, "failed to read template file")
+				return err
 			}
 
-			var data interface{}
-			err = json.Unmarshal(templFile, &data)
-			if err != nil {
-				return errors.Wrap(err, "reading json err")
-			}
-
-			utils.TaskWrapper(
-				fmt.Sprintf("Create template: %s ", template),
-				func() error {
-					return utils.CreateDirsRecursive(data, path)
-				},
+			return utils.TaskWrapper(
+				fmt.Sprintf("Create template: %s", template),
+				func() error { return utils.CreateFromTemplate(data, nil, filepath.Join(cwd, name)) },
 			)
-
-			return nil
 		},
 	}
 
-	cmd.Flags().StringP(templateFlag, "t", "example", "the template that will be use, default to example")
-
+	cmd.Flags().StringP(templateFlag, "t", "example", "template from ~/"+utils.TemplateDirName+" to apply")
 	return cmd
-
 }

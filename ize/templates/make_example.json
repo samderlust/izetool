@@ -1,4 +1,4 @@
 {
-  "{{s1}}": ["{{s1}}_1", "{{s1}}_2", "{{s1}}thisqfd1"],
-  "{{s1}}/{{s1}}_1": ["dfsf.jsx", "{{s2}}ok.go"]
+  "{{s1}}": ["{{s1}}_screen.dart", "widgets"],
+  "{{s1}}/widgets": ["{{s2}}.dart"]
 }

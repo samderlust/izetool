@@ -1,69 +1,55 @@
 package make
 
 import (
-	"encoding/json"
 	"fmt"
 	"os"
 
-	"com.samderlust/izetool/ize/utils"
-	"github.com/pkg/errors"
+	"github.com/samderlust/izetool/ize/utils"
 	"github.com/spf13/cobra"
 )
 
-const (
-	nameFlag = "name"
-)
+const nameFlag = "name"
 
+// Make creates folders and files in the current directory from a template.
 func Make() *cobra.Command {
-	var flags []string
+	var names []string
 	cmd := &cobra.Command{
 		Use:   "make <template>",
 		Short: "make files and folders",
-		Long:  "make files and folder recursively with provided template",
-		Args:  cobra.ExactArgs(1),
-		RunE: func(cmd *cobra.Command, args []string) error {
+		Long: `Make files and folders from a template in ~/` + utils.TemplateDirName + `.
 
+Placeholders {{s1}}, {{s2}}, ... in the template are replaced, in order,
+by the values passed to --name.`,
+		Example: "  ize make make_example --name=profile,avatar",
+		Args:    cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
 			template := args[0]
 
 			cwd, err := os.Getwd()
 			if err != nil {
-				return errors.Wrap(err, "failed to Getwd")
+				return fmt.Errorf("get working directory: %w", err)
 			}
 
-			templatePath, err := utils.GetTemplateFilePath(template)
+			data, err := utils.LoadTemplate(template)
 			if err != nil {
-				return errors.Wrap(err, "failed to template file")
+				return err
 			}
 
-			templFile, err := os.ReadFile(templatePath)
-			if err != nil {
-				return errors.Wrap(err, "failed to read template file")
-			}
-
-			var data interface{}
-			err = json.Unmarshal(templFile, &data)
-			if err != nil {
-				return errors.Wrap(err, "reading json err")
-			}
-
-			flagMap := map[string]string{}
-
-			for i, v := range flags {
-				key := fmt.Sprintf("s%v", i+1)
-				flagMap[key] = v
-			}
-
-			utils.TaskWrapper(
-				fmt.Sprintf("Create template: %s ", template),
-				func() error {
-					return utils.CreateDirsRecursiveWithName(data, flagMap, cwd)
-				},
+			return utils.TaskWrapper(
+				fmt.Sprintf("Create template: %s", template),
+				func() error { return utils.CreateFromTemplate(data, NameVars(names), cwd) },
 			)
-
-			return nil
 		},
 	}
-	cmd.Flags().StringSliceVarP(&flags, nameFlag, "n", []string{}, "the template that will be use, default to example")
-
+	cmd.Flags().StringSliceVarP(&names, nameFlag, "n", nil, "comma-separated values for {{s1}}, {{s2}}, ...")
 	return cmd
+}
+
+// NameVars maps names to the placeholders s1, s2, ... in order.
+func NameVars(names []string) map[string]string {
+	vars := make(map[string]string, len(names))
+	for i, v := range names {
+		vars[fmt.Sprintf("s%d", i+1)] = v
+	}
+	return vars
 }

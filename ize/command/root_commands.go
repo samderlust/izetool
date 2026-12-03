@@ -1,30 +1,29 @@
 package command
 
 import (
-	"com.samderlust/izetool/ize/command/flutter"
-	"com.samderlust/izetool/ize/command/inits"
-	"com.samderlust/izetool/ize/command/make"
+	"github.com/samderlust/izetool/ize/command/flutter"
+	"github.com/samderlust/izetool/ize/command/goencap"
+	"github.com/samderlust/izetool/ize/command/inits"
+	"github.com/samderlust/izetool/ize/command/make"
+	"github.com/samderlust/izetool/ize/command/strinjson"
 	"github.com/spf13/cobra"
 )
 
-func RootCommand() *cobra.Command {
+// RootCommand builds the ize command tree.
+func RootCommand(version string) *cobra.Command {
 	cmd := &cobra.Command{
-		Use:     "ize",
-		Short:   "Tools to help you push up progress",
-		Version: "0.0.1",
-		RunE: func(cmd *cobra.Command, args []string) error {
-			if len(args) == 0 {
-				cmd.Help()
-			}
-
-			return nil
-		},
+		Use:          "ize",
+		Short:        "Tools to help you push up progress",
+		Version:      version,
+		SilenceUsage: true,
 	}
 
-	cmd.SetVersionTemplate("ize CLI v{{.Version}}\n")
+	cmd.SetVersionTemplate("ize CLI {{.Version}}\n")
 	cmd.AddCommand(inits.InitIzeTool())
 	cmd.AddCommand(flutter.FlutterCmd())
 	cmd.AddCommand(make.Make())
+	cmd.AddCommand(goencap.Encap())
+	cmd.AddCommand(strinjson.StrinJson())
 
 	return cmd
 }
