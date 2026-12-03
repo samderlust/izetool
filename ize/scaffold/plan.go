@@ -44,6 +44,17 @@ type Step struct {
 	Differs bool
 }
 
+// parentIsFile reports whether a folder in rel's path exists in dest as a
+// file. Windows reports such a path as not existing; Unix as ENOTDIR.
+func parentIsFile(dest, rel string) bool {
+	for dir := filepath.Dir(rel); dir != "." && dir != string(filepath.Separator); dir = filepath.Dir(dir) {
+		if info, err := os.Stat(filepath.Join(dest, dir)); err == nil {
+			return !info.IsDir()
+		}
+	}
+	return false
+}
+
 // Plan compares actions with what is already in dest.
 func Plan(actions []Action, dest string, policy Policy) ([]Step, error) {
 	steps := make([]Step, 0, len(actions))
@@ -53,7 +64,7 @@ func Plan(actions []Action, dest string, policy Policy) ([]Step, error) {
 
 		var st Status
 		switch {
-		case errors.Is(err, fs.ErrNotExist):
+		case errors.Is(err, fs.ErrNotExist) && !parentIsFile(dest, a.Path):
 			st = Create
 		case err != nil:
 			st = Conflict // e.g. a parent path is a file

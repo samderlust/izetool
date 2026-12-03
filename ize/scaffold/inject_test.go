@@ -90,7 +90,7 @@ inject:
 	if got := readFile(t, filepath.Join(dest, "lib/screens/screens.dart")); got != "// barrel\nexport 'user_profile_screen.dart';\n" {
 		t.Fatalf("barrel:\n%s", got)
 	}
-	if !strings.Contains(out.String(), "insert    lib/router.dart") {
+	if !strings.Contains(out.String(), "insert    "+filepath.FromSlash("lib/router.dart")) {
 		t.Errorf("plan does not show the insert:\n%s", out.String())
 	}
 
