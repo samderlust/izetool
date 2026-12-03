@@ -1,6 +1,7 @@
 package command
 
 import (
+	"github.com/samderlust/izetool/ize/command/add"
 	"github.com/samderlust/izetool/ize/command/flutter"
 	"github.com/samderlust/izetool/ize/command/goencap"
 	"github.com/samderlust/izetool/ize/command/inits"
@@ -24,6 +25,7 @@ func RootCommand(version string) *cobra.Command {
 	cmd.SetVersionTemplate("ize CLI {{.Version}}\n")
 	cmd.AddCommand(newcmd.New())
 	cmd.AddCommand(list.List())
+	cmd.AddCommand(add.Add())
 	cmd.AddCommand(inits.InitIzeTool())
 	cmd.AddCommand(make.Make())
 	cmd.AddCommand(flutter.FlutterCmd())

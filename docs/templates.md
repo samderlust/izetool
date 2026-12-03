@@ -97,6 +97,23 @@ ize init --project        # creates .ize/templates with the starters
 Commit `.ize/templates`. Anyone running `ize` inside the repo, in any
 subfolder, sees those templates first.
 
+## Publishing templates
+
+Push the template folder to a git repository; others can then run
+
+```bash
+ize new gh:you/repo          # template at the repository root
+ize new gh:you/repo/path@v1  # template in a subfolder, at tag v1
+```
+
+To publish several templates, put each in its own subfolder with an
+`ize.yaml`. `ize add gh:you/repo` installs all of them. Tag releases so
+users can pin a version with `@tag`.
+
+A README or other files at the repository root are not installed or
+generated: `ize add` copies only the template folders, and a template at
+the root should list them in `exclude`.
+
 ## JSON templates
 
 Templates from older versions of ize still work: a `.json` file mapping

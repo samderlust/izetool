@@ -28,7 +28,9 @@ The template is looked up by name in, in order:
   .ize/templates in this folder or a parent (templates shared with a repo)
   ~/.config/ize/templates (your own templates; $XDG_CONFIG_HOME is honoured)
   ~/ize_templates (older ize versions)
-or given as a path, such as ./my-template.
+or given as a path, such as ./my-template, or as a git reference, which
+is fetched (and cached) on each run:
+  gh:owner/repo[/path][@ref]  gl:owner/repo[/path][@ref]  <git url>[//path][@ref]
 
 Variables can be passed as key=value arguments or with --var. Missing ones
 are asked for in a terminal; with --yes or without a terminal their
@@ -36,7 +38,8 @@ defaults are used. Nothing is written if a file would be replaced, unless
 --force or --skip-existing is set.`,
 		Example: `  ize new hello
   ize new hello my-app name=my_app license=MIT --yes
-  ize gen component name=user_card --dry-run`,
+  ize gen component name=user_card --dry-run
+  ize new gh:owner/templates/go-service@v1 svc`,
 		Args: cobra.MinimumNArgs(1),
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if force && skipped {

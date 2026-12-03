@@ -7,6 +7,8 @@ language. It is a single binary with no runtime to install.
   names and contents, and add an `ize.yaml` to ask for values.
 - **Share templates with your repo.** Commit them to `.ize/templates` and
   everyone on the team gets the same generators.
+- **Use templates straight from git.** `ize new gh:owner/repo` works with
+  GitHub, GitLab and any git URL, including private repos.
 - **Safe by default.** `--dry-run` shows the plan first, and nothing is
   replaced unless you say so.
 
@@ -51,6 +53,8 @@ ize new hello                             # ask for variables, then generate
 ize new hello my-app name=my_app --yes    # into ./my-app, defaults for the rest
 ize gen component name=user_card -n       # gen is an alias; -n is --dry-run
 ize new ./path/to/template                # use a template folder directly
+ize new gh:owner/repo/path@v1 my-app      # use a template from git
+ize add gh:owner/templates                # install a template or a whole pack
 ```
 
 | Flag | Meaning |
@@ -74,6 +78,29 @@ Searched in this order; the first match wins:
 2. `~/.config/ize/templates/` (or `$XDG_CONFIG_HOME/ize/templates/`) for
    your own templates. `ize init` installs the starters here.
 3. `~/ize_templates/`, where older versions of ize kept templates.
+
+### Templates from git
+
+Any template command accepts a git reference instead of a name:
+
+| Reference | Example |
+| --- | --- |
+| `gh:owner/repo[/path][@ref]` | `gh:acme/templates/go-service@v1` |
+| `gl:owner/repo[/path][@ref]` | `gl:acme/templates@main` |
+| `<git url>[//path][@ref]` | `git@github.com:acme/templates.git//react@v2` |
+
+`@ref` is a branch, tag or commit; without it the default branch is used.
+ize runs your `git`, so SSH keys and credential helpers work for private
+repositories. Repositories are cached (in `$IZE_CACHE_DIR` or your user
+cache folder) and the cached copy is used when fetching fails, for
+example offline.
+
+`ize new <reference>` fetches and uses a template once. `ize add <reference>`
+installs it into your template folder (`--project` for `.ize/templates`)
+so you can use it by name. A folder with an `ize.yaml` is one template; a
+folder without one installs every subfolder that has one, so a single
+repository can be a pack. `ize add --force` replaces, and so updates,
+installed templates.
 
 ## Writing templates
 

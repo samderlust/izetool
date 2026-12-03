@@ -26,6 +26,8 @@ type Template struct {
 	Legacy      bool
 	Description string
 	Manifest    *Manifest
+	// Origin is where the template was installed from, if known.
+	Origin string
 	// Shadowed is set by List when a source searched earlier has a
 	// template with the same name.
 	Shadowed bool
@@ -95,9 +97,13 @@ func isPathLike(name string) bool {
 	return filepath.IsAbs(name) || strings.HasPrefix(name, ".") || strings.ContainsAny(name, `/\`)
 }
 
-// Find looks a template up by name, or by path when name contains a path
-// separator or starts with ".".
+// Find looks a template up: a git reference (see ParseRemote) is fetched,
+// a name containing a path separator or starting with "." is a path, and
+// anything else is searched for in Sources.
 func Find(name, cwd string) (*Template, error) {
+	if IsRemote(name) {
+		return findRemote(name)
+	}
 	if isPathLike(name) {
 		p := name
 		if !filepath.IsAbs(p) {
@@ -137,6 +143,9 @@ func templateAt(p, source string) (*Template, error) {
 			return nil, err
 		}
 		t.Manifest, t.Description = m, m.Description
+		if o, err := os.ReadFile(filepath.Join(p, OriginFile)); err == nil {
+			t.Origin = strings.TrimSpace(string(o))
+		}
 	case filepath.Ext(p) == ".json":
 		t.Legacy, t.Description = true, "JSON template"
 	default:

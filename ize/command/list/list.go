@@ -38,6 +38,9 @@ func List() *cobra.Command {
 				if t.Shadowed {
 					desc = "(hidden by a template with the same name above) " + desc
 				}
+				if t.Origin != "" {
+					desc += " [from " + t.Origin + "]"
+				}
 				fmt.Fprintf(w, "%s\t%s\t%s\n", t.Name, t.Source, desc)
 			}
 			if err := w.Flush(); err != nil {

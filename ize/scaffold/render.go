@@ -46,7 +46,7 @@ func renderDir(root string, m *Manifest, values map[string]any) ([]Action, error
 			}
 			return nil
 		}
-		if (rel == ManifestFile && !d.IsDir()) || (d.IsDir() && d.Name() == ".git") || excluded(m.Exclude, rel) {
+		if ((rel == ManifestFile || rel == OriginFile) && !d.IsDir()) || (d.IsDir() && d.Name() == ".git") || excluded(m.Exclude, rel) {
 			return skip()
 		}
 
