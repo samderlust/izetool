@@ -17,6 +17,7 @@ func New() *cobra.Command {
 	var (
 		vars                        []string
 		yes, dryRun, force, skipped bool
+		runHooks, noHooks           bool
 	)
 	cmd := &cobra.Command{
 		Use:     "new <template> [dest] [key=value...]",
@@ -35,7 +36,11 @@ is fetched (and cached) on each run:
 Variables can be passed as key=value arguments or with --var. Missing ones
 are asked for in a terminal; with --yes or without a terminal their
 defaults are used. Nothing is written if a file would be replaced, unless
---force or --skip-existing is set.`,
+--force or --skip-existing is set.
+
+Commands a template runs after generating (hooks) run straight away for
+your own templates. For templates from git they are shown and confirmed
+first; without a terminal they only run with --run-hooks.`,
 		Example: `  ize new hello
   ize new hello my-app name=my_app license=MIT --yes
   ize gen component name=user_card --dry-run
@@ -44,6 +49,9 @@ defaults are used. Nothing is written if a file would be replaced, unless
 		RunE: func(cmd *cobra.Command, args []string) error {
 			if force && skipped {
 				return errors.New("--force and --skip-existing cannot be used together")
+			}
+			if runHooks && noHooks {
+				return errors.New("--run-hooks and --no-hooks cannot be used together")
 			}
 			given, dest, err := ParseArgs(args[1:], vars)
 			if err != nil {
@@ -68,6 +76,12 @@ defaults are used. Nothing is written if a file would be replaced, unless
 			case skipped:
 				opts.Policy = scaffold.PolicySkip
 			}
+			switch {
+			case runHooks:
+				opts.Hooks = scaffold.HooksRun
+			case noHooks:
+				opts.Hooks = scaffold.HooksSkip
+			}
 			if !yes && term.IsTerminal(int(os.Stdin.Fd())) {
 				opts.Prompter = scaffold.NewLinePrompter(cmd.InOrStdin(), cmd.OutOrStdout())
 			}
@@ -79,6 +93,8 @@ defaults are used. Nothing is written if a file would be replaced, unless
 	cmd.Flags().BoolVarP(&dryRun, "dry-run", "n", false, "show what would be written without writing")
 	cmd.Flags().BoolVarP(&force, "force", "f", false, "overwrite existing files that differ")
 	cmd.Flags().BoolVar(&skipped, "skip-existing", false, "keep existing files that differ")
+	cmd.Flags().BoolVar(&runHooks, "run-hooks", false, "run the template's commands without asking")
+	cmd.Flags().BoolVar(&noHooks, "no-hooks", false, "don't run the template's commands")
 	return cmd
 }
 

@@ -21,6 +21,9 @@ type Action struct {
 	// Touch keeps an existing file as it is (legacy templates create
 	// empty files and never overwrite).
 	Touch bool
+	// Insert marks an existing file changed by an injection: it is
+	// written whatever the policy, since the change is intended.
+	Insert bool
 }
 
 func renderDir(root string, m *Manifest, values map[string]any) ([]Action, error) {

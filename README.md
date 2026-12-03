@@ -9,8 +9,12 @@ language. It is a single binary with no runtime to install.
   everyone on the team gets the same generators.
 - **Use templates straight from git.** `ize new gh:owner/repo` works with
   GitHub, GitLab and any git URL, including private repos.
-- **Safe by default.** `--dry-run` shows the plan first, and nothing is
-  replaced unless you say so.
+- **Wire new code in.** Generators can insert routes, exports and imports
+  into existing files at marker comments, and run commands like
+  `go mod tidy` afterwards.
+- **Safe by default.** `--dry-run` shows the plan first, nothing is
+  replaced unless you say so, and commands from templates you got from git
+  are confirmed before they run.
 
 ```text
 $ ize new hello --dry-run
@@ -64,6 +68,8 @@ ize add gh:owner/templates                # install a template or a whole pack
 | `-n`, `--dry-run` | Print the plan without writing. |
 | `-f`, `--force` | Overwrite existing files whose content differs. |
 | `--skip-existing` | Keep existing files whose content differs. |
+| `--run-hooks` | Run the template's commands without asking (for templates from git). |
+| `--no-hooks` | Don't run the template's commands. |
 
 Without `--force` or `--skip-existing`, ize stops before writing anything if a
 file would be replaced. Files that already have the same content are left
@@ -124,6 +130,13 @@ variables:
   - name: with_test
     type: bool
     default: true
+inject:                                   # wire it into an existing file
+  - path: lib/components/components.dart
+    at: end
+    content: "export '{{ .name | snake }}/{{ .name | snake }}.dart';"
+hooks:
+  post:
+    - run: dart format lib/components     # run after generating
 ```
 
 ## Other commands

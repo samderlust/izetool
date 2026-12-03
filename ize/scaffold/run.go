@@ -10,20 +10,23 @@ import (
 	"strings"
 )
 
-// Render resolves the variables and returns the actions of the template.
-func (t *Template) Render(given map[string]string, p Prompter) ([]Action, error) {
+// Render resolves the variables and returns the actions of the template
+// and the values used.
+func (t *Template) Render(given map[string]string, p Prompter) ([]Action, map[string]any, error) {
 	if t.Legacy {
 		data, err := os.ReadFile(t.Path)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
-		return legacyActions(data, given)
+		actions, err := legacyActions(data, given)
+		return actions, nil, err
 	}
 	values, err := ResolveVars(t.Manifest, given, p)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return renderDir(t.Path, t.Manifest, values)
+	actions, err := renderDir(t.Path, t.Manifest, values)
+	return actions, values, err
 }
 
 // Options configure Run.
@@ -35,6 +38,7 @@ type Options struct {
 	// Prompter asks for missing variables; nil means use defaults.
 	Prompter Prompter
 	Policy   Policy
+	Hooks    HookPolicy
 	DryRun   bool
 	Cwd      string
 	Out      io.Writer
@@ -49,7 +53,7 @@ func Run(o Options) error {
 	if err != nil {
 		return err
 	}
-	actions, err := t.Render(o.Vars, o.Prompter)
+	actions, values, err := t.Render(o.Vars, o.Prompter)
 	if err != nil {
 		return err
 	}
@@ -62,26 +66,44 @@ func Run(o Options) error {
 		dest = filepath.Join(o.Cwd, dest)
 	}
 
+	var cmds []command
+	if t.Manifest != nil {
+		if actions, err = applyInjections(t.Manifest, values, actions, dest); err != nil {
+			return err
+		}
+		if cmds, err = resolveHooks(t.Manifest, values); err != nil {
+			return err
+		}
+	}
 	steps, err := Plan(actions, dest, o.Policy)
 	if err != nil {
 		return err
 	}
+
 	fmt.Fprintf(o.Out, "%s → %s\n", t.Name, dest)
 	PrintPlan(o.Out, steps)
+	if len(cmds) > 0 && o.Hooks != HooksSkip {
+		printCommands(o.Out, cmds)
+	}
 
 	if n := Count(steps, Conflict); n > 0 {
 		return fmt.Errorf("%d path(s) already exist with different content: use --force to overwrite or --skip-existing to keep them", n)
 	}
 	if o.DryRun {
-		fmt.Fprintln(o.Out, "dry run: nothing was written")
+		fmt.Fprintln(o.Out, "dry run: nothing was written or run")
 		return nil
 	}
 	if err := Apply(steps, dest); err != nil {
 		return err
 	}
-	fmt.Fprintf(o.Out, "done: %d created, %d overwritten, %d unchanged, %d skipped\n",
-		Count(steps, Create), Count(steps, Overwrite), Count(steps, Identical), Count(steps, Skip))
-	return nil
+	fmt.Fprintf(o.Out, "done: %d created, %d overwritten, %d changed, %d unchanged, %d skipped\n",
+		Count(steps, Create), Count(steps, Overwrite), Count(steps, Insert), Count(steps, Identical), Count(steps, Skip))
+
+	run, err := shouldRunHooks(t, cmds, o)
+	if err != nil || !run {
+		return err
+	}
+	return runHooks(cmds, dest, o.Out)
 }
 
 // LinePrompter asks questions on a line-based reader and writer.

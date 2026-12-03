@@ -20,6 +20,8 @@ const (
 	Identical Status = "identical"
 	Skip      Status = "skip"
 	Conflict  Status = "conflict"
+	// Insert changes an existing file by inserting text.
+	Insert Status = "insert"
 )
 
 // Policy decides what happens to existing files with different content.
@@ -65,6 +67,8 @@ func Plan(actions []Action, dest string, policy Policy) ([]Step, error) {
 			switch {
 			case bytes.Equal(cur, a.Content):
 				st = Identical
+			case a.Insert:
+				st = Insert
 			case policy == PolicyOverwrite:
 				st = Overwrite
 			case policy == PolicySkip:
@@ -107,7 +111,7 @@ func PrintPlan(w io.Writer, steps []Step) {
 // order; it stops at the first error.
 func Apply(steps []Step, dest string) error {
 	for _, s := range steps {
-		if s.Status != Create && s.Status != Overwrite {
+		if s.Status != Create && s.Status != Overwrite && s.Status != Insert {
 			continue
 		}
 		target := filepath.Join(dest, s.Path)

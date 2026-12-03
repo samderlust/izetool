@@ -17,6 +17,21 @@ var Funcs = template.FuncMap{
 	"constant": strcase.ToScreamingSnake,
 	"upper":    strings.ToUpper,
 	"lower":    strings.ToLower,
+	"quote":    shellQuote,
+}
+
+// shellQuote quotes s for a POSIX shell, for use in hooks.
+func shellQuote(s string) string {
+	return "'" + strings.ReplaceAll(s, "'", `'\''`) + "'"
+}
+
+// truthy reports whether a rendered `when` condition holds.
+func truthy(s string) bool {
+	switch strings.ToLower(strings.TrimSpace(s)) {
+	case "", "false", "no", "n", "0":
+		return false
+	}
+	return true
 }
 
 func renderString(name, text string, data map[string]any) (string, error) {

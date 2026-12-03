@@ -18,5 +18,14 @@ variables:
     prompt: Add a tests folder?
     type: bool
     default: false
+  - name: git_init
+    prompt: Create a git repository?
+    type: bool
+    default: false
 exclude:
   - README.md
+hooks:
+  post:
+    - run: git init -q
+      dir: "{{ .name }}"
+      when: "{{ .git_init }}"
